@@ -1,0 +1,252 @@
+================================================================================
+         LULU MALL INDIA — RETAIL ANALYTICS PROJECT
+         Instructor Solution Guide (Confidential)
+================================================================================
+  FOR INSTRUCTOR USE ONLY — Do not distribute to students
+================================================================================
+
+--------------------------------------------------------------------------------
+PHASE 1: DATA EXPLORATION
+--------------------------------------------------------------------------------
+
+TASK 1 — Open and Explore the Dataset
+  Expected Approach : Open the .xlsx file. Use CTRL+END to find last data row.
+  Key Observation   : Dataset contains ~1200 rows, 15 columns.
+  Teaching Point    : Students should identify column data types (text vs number
+                      vs date) before doing any analysis.
+
+TASK 2 — Check for Blank / Missing Values
+  Expected Approach : Go To Special → Blanks (CTRL+G → Special → Blanks)
+  Key Observation   : Dataset is pre-cleaned. No blanks expected.
+  Teaching Point    : In real projects, missing data is common. Discuss strategies:
+                      delete, fill with average, fill with "Unknown", etc.
+
+TASK 3 — Freeze Header Row
+  Formula/Steps : View → Freeze Panes → Freeze Top Row
+  Teaching Point: Basic navigation efficiency skill.
+
+TASK 4 — Apply Filters
+  Steps         : Select header → Data → Filter
+  Teaching Point: Demonstrate multi-column filtering. Show record count changes
+                  in status bar (bottom of Excel) when filtered.
+
+TASK 5 — Sort Dataset
+  Steps         : Data → Sort → Order_Date → Oldest to Newest
+  Teaching Point: Emphasize that sorting should be done on a copy (Working_Data),
+                  not on Raw_Data. Never modify the raw dataset.
+
+--------------------------------------------------------------------------------
+PHASE 2: FORMULA ANALYSIS (Sheet: Formula_Analysis)
+--------------------------------------------------------------------------------
+
+TASK 6 — Total Revenue
+  Formula  : =SUM(Raw_Data!N2:N1201)
+  Expected : Approximately ₹70,00,000 – ₹90,00,000 (varies with dataset)
+  Teaching : Show how SUM works across sheet references.
+
+TASK 7 — Average Order Value
+  Formula  : =AVERAGE(Raw_Data!N2:N1201)
+  Expected : Approximately ₹5,000 – ₹8,000 per transaction
+  Teaching : Average gives a baseline for comparing individual transactions.
+
+TASK 8 — Max and Min Revenue
+  Formulas : =MAX(Raw_Data!N2:N1201) and =MIN(Raw_Data!N2:N1201)
+  Teaching : Pair with MATCH or INDEX+MATCH to find WHICH Order_ID had max/min.
+
+TASK 9 — Total Orders
+  Formula  : =COUNTA(Raw_Data!A2:A1201)
+  Expected : ~1200 (matches row count)
+  Teaching : COUNTA counts non-empty cells; COUNT only counts numbers.
+
+TASK 10 — Gender Count
+  Formulas :
+    Male Count   = =COUNTIF(Raw_Data!J2:J1201,"Male")
+    Female Count = =COUNTIF(Raw_Data!J2:J1201,"Female")
+  Teaching : Introduce the difference between COUNT, COUNTA, COUNTIF, COUNTIFS.
+
+TASK 11 — Revenue Band Column (Working_Data Sheet)
+  Formula  : =IF(N2>=10000,"High",IF(N2>=5000,"Medium","Low"))
+  Column   : Add as column P or Q in Working_Data
+  Teaching : Nested IFs — emphasize condition order (check highest threshold first).
+
+TASK 12 — Season Column
+  Formula  :
+    =IF(OR(MONTH(B2)=10,MONTH(B2)=11,MONTH(B2)=12,MONTH(B2)=1),"Festive Season",
+     IF(OR(MONTH(B2)=4,MONTH(B2)=5,MONTH(B2)=6),"Summer",
+     IF(OR(MONTH(B2)=7,MONTH(B2)=8,MONTH(B2)=9),"Monsoon","Spring")))
+  Teaching : Combining OR inside IF. Discuss IFS() as a cleaner alternative
+             in Excel 2019+.
+
+TASK 13 — Month Name and Year
+  Formulas :
+    Month Name = =TEXT(B2,"MMMM")
+    Year       = =YEAR(B2)
+  Teaching  : TEXT function for formatting. Compare with MONTH() which returns number.
+
+TASK 14 — Revenue Verification
+  Formula  : =IF(L2*M2=N2,"Match","Mismatch")
+  Expected : All rows should show "Match" (data is pre-validated)
+  Teaching : Data validation mindset — always verify calculated columns.
+
+TASK 15 — COUNTIFS Multi-Condition
+  Formula  : =COUNTIFS(Raw_Data!H2:H1201,"South",Raw_Data!K2:K1201,"Electronics")
+  Teaching : COUNTIFS supports multiple criteria ranges and conditions.
+
+TASK 16 — SUMIFS Conditional Revenue
+  Formula  :
+    Electronics in Bangalore:
+    =SUMIFS(Raw_Data!N2:N1201,Raw_Data!K2:K1201,"Electronics",Raw_Data!E2:E1201,"Bangalore")
+  Teaching : Argument order — Sum_Range first, then criteria pairs.
+
+TASK 17 — Store Code (Text Functions)
+  Formula  : =UPPER(LEFT(E2,3))&C2
+  Example  : Bangalore + STR001 → "BANSTR001"
+  Teaching : Concatenation with & operator. LEFT() extracts substring.
+
+TASK 18 — IFERROR Wrapper
+  Formula  : =IFERROR(VLOOKUP(...),"Not Found")
+  Teaching : Always wrap lookups in IFERROR in professional work.
+
+--------------------------------------------------------------------------------
+PHASE 3: LOOKUP ANALYSIS (Sheet: Lookup_Analysis)
+--------------------------------------------------------------------------------
+
+TASK 19 — VLOOKUP for Store Details
+  Setup    : Create a reference table with Store_ID as first column.
+  Formula  : =VLOOKUP(A2, $P$2:$T$10, 2, 0)
+             (where col 2 = Store_Name, col 3 = City, etc.)
+  Teaching : Emphasize exact match (0 as last argument). Discuss limitation —
+             lookup column must be first column of table array.
+
+TASK 20 — INDEX + MATCH
+  Formula  : =INDEX(Store_Name_Range, MATCH(A2, Store_ID_Range, 0))
+  Teaching : INDEX+MATCH is more flexible — can look in any direction.
+             MATCH returns the position; INDEX uses that position to return value.
+
+TASK 21 — Two-Way Lookup
+  Formula  :
+    =INDEX(Revenue_Matrix,
+           MATCH(B2, Store_Name_Column, 0),
+           MATCH(C2, Category_Row, 0))
+  Teaching : Demonstrate building a revenue matrix (Store vs Category) first,
+             then show how INDEX+MATCH+MATCH works on it.
+
+TASK 22 — IFERROR with Lookups
+  Formula  : =IFERROR(VLOOKUP(A2,lookup_table,2,0),"Store Not Found")
+  Teaching : Test with an invalid Store_ID to show how IFERROR handles it gracefully.
+
+--------------------------------------------------------------------------------
+PHASE 4: PIVOT TABLE ANALYSIS (Sheet: Pivot_Analysis)
+--------------------------------------------------------------------------------
+
+TASK 23 — Revenue by State
+  Setup    : Insert → PivotTable
+  Rows     : State
+  Values   : Revenue (Sum)
+  Sort     : Value → Descending
+  Insight  : Identify top 3 and bottom 2 states by revenue.
+
+TASK 24 — Revenue by Category
+  Rows     : Product_Category
+  Values   : Revenue (Sum), Order_ID (Count)
+  Format   : Format Revenue as Currency (₹)
+  Insight  : Which category has highest revenue vs highest transaction count?
+             These may differ (e.g., Grocery = many orders, low value each).
+
+TASK 25 — Revenue by Store
+  Rows     : City, Store_Name (hierarchy)
+  Values   : Revenue (Sum)
+  Insight  : Compare stores within the same city.
+
+TASK 26 — Revenue by Gender
+  Rows     : Customer_Gender
+  Values   : Revenue (Sum), Order_ID (Count)
+  Insight  : Gender purchasing behavior comparison.
+
+TASK 27 — Monthly Revenue Trend
+  Rows     : Order_Date (grouped by Month)
+  Values   : Revenue (Sum)
+  Method   : Right-click date field → Group → Months
+  Insight  : Festive months (Oct–Dec) should show revenue spikes.
+
+TASK 28 — Revenue by Payment Mode
+  Rows     : Payment_Mode
+  Values   : Revenue (Sum)
+  Insight  : Digital vs Cash vs Card payment preference.
+
+--------------------------------------------------------------------------------
+PHASE 5: PIVOT CHARTS
+--------------------------------------------------------------------------------
+
+TASK 29 — Chart Recommendations
+  Revenue by State        → Horizontal Bar Chart (easier to read long state names)
+  Revenue by Category     → Clustered Column Chart
+  Revenue by Gender       → Doughnut Chart (clean and visual)
+  Monthly Trend           → Line Chart with markers
+  Revenue by Store        → Horizontal Bar Chart
+  Payment Mode            → Pie Chart
+
+TASK 30 — Chart Formatting Checklist
+  ✓ Add descriptive chart title
+  ✓ Remove legend if self-explanatory
+  ✓ Add data labels
+  ✓ Use consistent color palette (recommend 2–3 brand colors)
+  ✓ Remove chart border
+  ✓ Remove background fill or use white
+
+--------------------------------------------------------------------------------
+PHASE 6: DASHBOARD (Sheet: Dashboard)
+--------------------------------------------------------------------------------
+
+TASK 31 — Dashboard Setup
+  Steps    : New sheet → name "Dashboard" → View → uncheck Gridlines
+  Color    : Recommend #1E3A5F (dark blue) or #F5F5F5 (light gray) background
+
+TASK 32 — KPI Cards
+  Layout   : Top row of dashboard, 5 cards side by side
+  Card 1   : Total Revenue      — =SUM(Revenue column)
+  Card 2   : Total Orders       — =COUNTA(Order_ID column)
+  Card 3   : Avg Order Value    — =AVERAGE(Revenue column)
+  Card 4   : Highest Sale       — =MAX(Revenue column)
+  Card 5   : Total Customers    — =COUNTA(Customer_ID column) or COUNTIF Male+Female
+  Design   : Merged cells with thick border, bold large font, colored fill.
+  Colors   : Use distinct colors per card (blue, green, orange, red, purple)
+
+TASK 33 — Slicers
+  Insert   : Click Pivot Table → PivotTable Analyze → Insert Slicer
+  Add      : State, Product_Category, Customer_Gender
+  Connect  : Right-click each slicer → Report Connections → check all PivotTables
+  Format   : Slicer Styles → choose a clean/professional style
+  Teaching : This is what makes the dashboard "interactive" — the key selling point.
+
+TASK 34 — Chart Placement
+  Recommended Layout:
+  ┌─────────────────────────────────────────────────────────┐
+  │  TITLE: Lulu Mall Retail Analytics Dashboard            │
+  ├──────────────────────────────────────────────────────── │
+  │  [KPI 1] [KPI 2] [KPI 3] [KPI 4] [KPI 5]               │
+  ├──────────────────────────────────────────────────────── │
+  │  [Slicer: State] [Slicer: Category] [Slicer: Gender]    │
+  ├───────────────────┬─────────────────────────────────────┤
+  │ Revenue by State  │  Monthly Revenue Trend (Line Chart) │
+  │ (Bar Chart)       │                                     │
+  ├───────────────────┼─────────────────────────────────────┤
+  │ Revenue by        │  Revenue by Gender (Donut Chart)    │
+  │ Category (Column) │                                     │
+  └───────────────────┴─────────────────────────────────────┘
+
+TASK 35 — Final Checks
+  ✓ All KPI values are formula-driven (not hardcoded)
+  ✓ Slicers filter both KPIs and charts simultaneously
+  ✓ No broken chart links
+  ✓ No formula errors (#N/A, #REF!, #DIV/0!)
+  ✓ Dashboard looks professional without gridlines or formula bars visible
+  ✓ Student name and date visible on dashboard
+
+================================================================================
+  GRADING NOTES FOR INSTRUCTORS:
+  - Award partial marks for correct approach even if formula has minor errors
+  - Dashboard creativity should be rewarded (+bonus up to 5 marks)
+  - Slicer connectivity is often missed — prompt students to attempt it
+  - INDEX+MATCH over VLOOKUP shows advanced understanding
+================================================================================

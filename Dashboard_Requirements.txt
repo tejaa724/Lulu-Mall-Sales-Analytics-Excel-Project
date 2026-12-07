@@ -1,0 +1,215 @@
+================================================================================
+         LULU MALL INDIA — RETAIL ANALYTICS PROJECT
+         Dashboard Requirements Specification
+================================================================================
+
+OVERVIEW
+---------
+The final dashboard must be built on a sheet named "Dashboard" inside your
+Excel workbook. It must be interactive, visually professional, and tell a
+complete business story at a glance. A Lulu Mall manager should be able to
+open it and understand the business performance within 30 seconds.
+
+================================================================================
+SECTION 1: KPI CARDS (Top Section)
+================================================================================
+
+You must create 5 KPI Cards displayed as colored boxes at the top of the dashboard.
+Each card must contain:
+  - A bold title label (e.g., "Total Revenue")
+  - The calculated value (linked to a formula, NOT hardcoded)
+  - An icon or emoji for visual appeal (optional but recommended)
+
+  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐ ┌──────────────┐
+  │ 💰 TOTAL     │ │ 🛒 TOTAL     │ │ 📊 AVG ORDER │ │ ⭐ HIGHEST   │ │ 👥 TOTAL     │
+  │   REVENUE    │ │   ORDERS     │ │    VALUE     │ │    SALE      │ │  CUSTOMERS   │
+  │  ₹ XX,XX,XXX │ │    X,XXX     │ │   ₹ X,XXX   │ │  ₹ XX,XXX   │ │    X,XXX     │
+  └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘ └──────────────┘
+
+KPI CARD DETAILS:
+
+  KPI 1 — Total Revenue
+    Label   : "TOTAL REVENUE"
+    Formula : =SUM of entire Revenue column
+    Format  : Indian Rupee (₹), comma-separated
+    Color   : Deep Blue (#1E3A5F or similar)
+
+  KPI 2 — Total Orders
+    Label   : "TOTAL ORDERS"
+    Formula : =COUNTA of Order_ID column
+    Format  : Number with comma
+    Color   : Forest Green (#2E7D32 or similar)
+
+  KPI 3 — Average Order Value
+    Label   : "AVG ORDER VALUE"
+    Formula : =AVERAGE of Revenue column
+    Format  : Indian Rupee (₹), 0 decimal places
+    Color   : Orange (#E65100 or similar)
+
+  KPI 4 — Highest Single Sale
+    Label   : "HIGHEST SALE"
+    Formula : =MAX of Revenue column
+    Format  : Indian Rupee (₹)
+    Color   : Dark Red (#C62828 or similar)
+
+  KPI 5 — Total Customers
+    Label   : "TOTAL CUSTOMERS"
+    Formula : =COUNTA of Customer_ID column
+    Format  : Number
+    Color   : Purple (#6A1B9A or similar)
+
+NOTE: KPI values must dynamically update when Slicers are applied.
+      To achieve this, link KPIs to Pivot Table output cells, not directly
+      to raw data columns. This ensures Slicer filtering cascades to KPIs.
+
+================================================================================
+SECTION 2: SLICERS (Filter Panel)
+================================================================================
+
+Add 3 Slicers to enable interactive filtering of the entire dashboard:
+
+  Slicer 1 — State
+    → Allows filtering by individual Indian states
+    → Multi-select should be enabled (hold CTRL to select multiple)
+
+  Slicer 2 — Product Category
+    → Allows filtering by: Electronics, Fashion, Grocery,
+                           Home Appliances, Beauty
+    → Enables category-specific performance analysis
+
+  Slicer 3 — Customer Gender
+    → Options: Male, Female
+    → Enables gender-based analysis
+
+SLICER CONNECTIVITY REQUIREMENT:
+  Each Slicer must be connected to ALL Pivot Tables used in the dashboard.
+  Steps:
+    1. Right-click on Slicer
+    2. Select "Report Connections"
+    3. Tick all Pivot Tables in the list
+    4. Click OK
+
+  This ensures that when you click a Slicer option, ALL charts and KPIs
+  update simultaneously.
+
+SLICER FORMATTING:
+  → Use built-in Slicer Styles (Slicer Tools → Options → Slicer Styles)
+  → Recommended: "Slicer Style Dark 1" or "Slicer Style Light 2"
+  → Arrange slicers horizontally below the KPI cards
+  → Set button columns to match number of options (e.g., 4 columns for Payment)
+
+================================================================================
+SECTION 3: PIVOT TABLES REQUIRED
+================================================================================
+
+Create the following Pivot Tables (they can be on a hidden or separate sheet,
+but charts on the Dashboard must be linked to them):
+
+  PT1 — Revenue by State
+    Rows   : State
+    Values : Revenue (Sum)
+    Sort   : Descending by Revenue
+
+  PT2 — Revenue by Product Category
+    Rows   : Product_Category
+    Values : Revenue (Sum), Count of Order_ID
+
+  PT3 — Revenue by Store
+    Rows   : Store_Name
+    Values : Revenue (Sum)
+
+  PT4 — Revenue by Customer Gender
+    Rows   : Customer_Gender
+    Values : Revenue (Sum), Count of Order_ID
+
+  PT5 — Monthly Revenue Trend
+    Rows   : Order_Date (grouped by Month)
+    Values : Revenue (Sum)
+
+  PT6 — Revenue by Payment Mode (Bonus)
+    Rows   : Payment_Mode
+    Values : Revenue (Sum)
+
+================================================================================
+SECTION 4: CHARTS REQUIRED
+================================================================================
+
+The following charts must appear on the Dashboard sheet:
+
+  CHART 1 — Revenue by State
+    Type     : Horizontal Bar Chart (2D Bar)
+    Source   : PT1
+    Purpose  : Compare revenue across all Indian states
+    Features : Data labels, sorted descending, remove gridlines
+
+  CHART 2 — Revenue by Product Category
+    Type     : Clustered Column Chart (2D Column)
+    Source   : PT2
+    Purpose  : Show category-wise revenue comparison
+    Features : Data labels on top of each bar, clear title
+
+  CHART 3 — Revenue by Gender
+    Type     : Doughnut Chart (or Pie Chart)
+    Source   : PT4
+    Purpose  : Show Male vs Female revenue split
+    Features : Percentage labels, legend, contrasting colors
+
+  CHART 4 — Monthly Revenue Trend
+    Type     : Line Chart with Markers
+    Source   : PT5
+    Purpose  : Show revenue trend across 12 months
+    Features : Smooth line, data markers, trend visible
+
+  CHART 5 — Revenue by Store
+    Type     : Horizontal Bar Chart
+    Source   : PT3
+    Purpose  : Store-level performance comparison
+    Features : Store names visible, sorted by revenue
+
+  CHART 6 — Payment Mode Split (Bonus)
+    Type     : Pie Chart
+    Source   : PT6
+    Purpose  : Show preferred payment methods
+    Features : Percentage labels, distinct slice colors
+
+================================================================================
+SECTION 5: DASHBOARD LAYOUT RECOMMENDATION
+================================================================================
+
+  ROW 1  (Rows 1–3)   : Dashboard Title — "LULU MALL RETAIL ANALYTICS DASHBOARD"
+  ROW 2  (Rows 4–9)   : 5 KPI Cards side by side
+  ROW 3  (Rows 10–12) : 3 Slicers (State, Category, Gender)
+  ROW 4  (Rows 13–28) : Chart 1 (left half) | Chart 2 (right half)
+  ROW 5  (Rows 29–44) : Chart 3 (left half) | Chart 4 (right half)
+  ROW 6  (Rows 45–55) : Chart 5 (left half) | Chart 6 right (Bonus)
+  FOOTER (Last Row)   : Student Name | Roll No | Date | Institute Name
+
+  Column widths: Columns A–N visible. Columns beyond N can be hidden.
+
+================================================================================
+SECTION 6: DESIGN STANDARDS
+================================================================================
+
+  ✓ NO gridlines visible on Dashboard sheet
+  ✓ NO row/column headers visible (optional: View → uncheck Headings)
+  ✓ Consistent font: Calibri or Segoe UI, 10–14pt for labels
+  ✓ Title font: Bold, 18–22pt, white text on dark background
+  ✓ All charts have titles
+  ✓ Currency values formatted as ₹ with Indian number format (lakhs/crores)
+  ✓ No overlapping elements
+  ✓ Clean color palette — maximum 3–4 colors used consistently
+  ✓ Dashboard fits on a single screen (no scrolling required ideally)
+
+================================================================================
+BONUS POINTS (Up to 5 extra marks)
+================================================================================
+
+  → Add a Region-level Slicer (North/South/East/West) — +2 marks
+  → Add sparklines inside KPI cards showing monthly mini-trend — +1 mark
+  → Add conditional formatting on a data table inside Dashboard — +1 mark
+  → Add a dynamic chart title that changes with slicer selection — +1 mark
+
+================================================================================
+         Remember: A great dashboard tells a story. What story does
+         Lulu Mall's data tell? Write 3 key insights below your dashboard.
+================================================================================
